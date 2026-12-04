@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Libya</title><meta name="theme-color" content="#000000">
+<style>
+:root{--red:#E70013;--black:#0a0a0a;--green:#239E46;--text:#f4f4f2;--muted:#a9aea9;--border:#2a2a2a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:#121212;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;font-size:16px}
+.hero{direction:ltr;height:150px;flex:none;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.05)),url(bg.jpg) center/cover}
+.hero h1{margin:0;font-size:36px;letter-spacing:1px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.hero p{margin:2px 0 0;color:#ddd;font-size:13px}
+.stripe{flex:none;height:6px;background:linear-gradient(to right,var(--red) 0 33.3%,#000 33.3% 66.6%,var(--green) 66.6%)}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;line-height:1.7;overflow-wrap:anywhere;color:#fff}
+.bot{align-self:flex-start;background:#000;border:1px solid var(--border);border-inline-start:4px solid var(--red)}
+.me{align-self:flex-end;background:var(--green)}
+.t{white-space:pre-wrap}
+pre{direction:ltr;text-align:left;background:#1b1b1b;border-radius:10px;padding:10px;overflow-x:auto;font-size:13px;margin:8px 0;position:relative}
+.cp{position:absolute;top:6px;right:6px;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid #444;background:#000;color:#fff}
+.img{max-width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block;margin:8px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--green);background:#000;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px}
+form{display:flex;gap:8px;padding:10px 12px;border-top:3px solid var(--red);background:#000}
+textarea{flex:1;resize:none;border:1px solid #333;border-radius:14px;padding:10px 12px;font:inherit;background:#161616;color:#fff;max-height:120px}
+#send{border:0;background:var(--red);color:#fff;border-radius:14px;padding:0 18px;font-weight:700;font-size:15px}
+#send:disabled{opacity:.5}
+.err{color:#ff6b6b}
+.view{display:none;flex:1;overflow-y:auto;padding:16px;flex-direction:column;gap:12px}.view.on{display:flex}#chatV{padding:0;overflow:hidden}
+.top{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#000;font-size:13px;flex:none}.top.on{display:flex}.top span{flex:1;color:#cfd3cf}
+.top button,.btn{border:1px solid #444;background:#000;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px}
+.btn.g{background:var(--green);border-color:var(--green)}.btn.r{background:var(--red);border-color:var(--red)}
+.card{background:#000;border:1px solid var(--border);border-radius:14px;padding:14px;line-height:1.8}
+input{border:1px solid #333;border-radius:12px;padding:12px;font:inherit;background:#161616;color:#fff;width:100%;box-sizing:border-box}
+.plan.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}.ok{color:#5be08a}.no{color:#ff6b6b}
+#imgT,#zipT{border:1px solid #444;background:#000;color:#fff;border-radius:14px;padding:0 12px;font-size:13px}#imgT.on,#zipT.on{background:var(--green);border-color:var(--green)}.dl{margin-top:8px}details{margin:6px 0}summary{direction:ltr;text-align:left;cursor:pointer;color:#9fe3b6}
+</style>
+</head>
+<body>
+
+<header class="hero"><div><h1>AI Libya</h1><p>Chat · Code · Images</p></div></header><div class="stripe"></div>
+<div class="top" id="top"><span id="st"></span><button id="bNew">جديدة</button><button id="bPlans">اشتراك</button><button id="bAdmin" style="display:none">الطلبات</button><button id="bChat">الدردشة</button><button id="bOut">خروج</button></div>
+<div class="view" id="authV"><div class="card"><div style="font-weight:700;margin-bottom:8px">سجّل دخولك للبدء</div>
+<input id="em" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email"><div style="height:8px"></div>
+<input id="pw" type="password" dir="ltr" placeholder="كلمة السر (6 أحرف على الأقل)" autocomplete="current-password"><div style="height:12px"></div>
+<div style="display:flex;gap:8px"><button class="btn g" id="bLogin">دخول</button><button class="btn" id="bReg">حساب جديد</button></div><div id="authErr" class="no" style="margin-top:8px"></div></div></div>
+<div class="view" id="chatV"><div id="chat"><div class="msg bot"><div class="t">أهلاً بيك! نقدر نجاوبك بالعربي أو باللهجة الليبية، نكتبلك أكواد، ونرسملك صور. شنو تبي نبدأو بيه؟</div></div><div class="chips" id="chips"></div></div>
+<form id="f"><button type="button" id="imgT">🎨 صورة</button><button type="button" id="zipT">📦 ZIP</button><textarea id="q" rows="1" placeholder="اكتب رسالتك…"></textarea><button id="send" type="submit">إرسال</button></form></div>
+<div class="view" id="plansV"><div class="card" id="planInfo"></div><div id="planCards" style="display:flex;gap:10px"></div>
+<div class="card" id="payBox"><div id="payTxt"></div><div style="height:10px"></div><input id="ref" dir="ltr" placeholder="رقم العملية (اختياري إذا رفعت الصورة)"><div style="height:8px"></div>
+<input id="img" type="file" accept="image/*"><div style="height:10px"></div><button class="btn r" id="bPay">أرسلت الرصيد، أرسل الطلب</button><div id="payMsg" style="margin-top:8px"></div></div></div>
+<div class="view" id="adminV"><div id="reqs"></div></div>
+
+<script src="config.js"></script>
+<script>
+var API = window.API_BASE || "", tok = "", me = null, hist = [], busy = false, plan = "pro_m", ended = false, zipMode = false, imgMode = false;
+try { tok = localStorage.getItem("t") || ""; } catch (e) {}
+var $ = function(id){ return document.getElementById(id); };
+var chat = $("chat"), q = $("q"), sendBtn = $("send");
+
+async function api(p, body){
+  var o = {headers:{"content-type":"application/json"}};
+  if(tok) o.headers.authorization = "Bearer " + tok;
+  if(body){ o.method = "POST"; o.body = JSON.stringify(body); }
+  var r = await fetch(API + "/api/" + p, o);
+  var d = await r.json().catch(function(){ return {}; });
+  if(r.status === 401 && tok){ logout(); }
+  if(!r.ok) throw {message: d.error || "صار خطأ", code: r.status};
+  return d;
+}
+function show(v){
+  ["authV","chatV","plansV","adminV"].forEach(function(x){ $(x).classList.toggle("on", x === v); });
+  $("top").classList.toggle("on", v !== "authV");
+}
+function setTok(t){ tok = t; try{ localStorage.setItem("t", t); }catch(e){} }
+function logout(){ tok = ""; me = null; try{ localStorage.removeItem("t"); }catch(e){} show("authV"); }
+function fmt(ms){ return new Date(ms).toLocaleDateString("ar-LY"); }
+
+async function init(){
+  if(!tok) return show("authV");
+  try{ me = await api("me"); }catch(e){ return show("authV"); }
+  $("bAdmin").style.display = me.admin ? "" : "none";
+  $("st").textContent = me.admin ? "المالك" : me.sub ? me.tiers[me.tier].name + " حتى " + fmt(me.exp) : "مجاني | رسائل اليوم: " + me.dailyLeft + " | ZIP: " + me.zipLeft + " | صور: " + me.imgLeft;
+  show("chatV");
+}
+async function auth(kind){
+  $("authErr").textContent = "";
+  try{ var d = await api(kind, {email:$("em").value, password:$("pw").value}); setTok(d.token); init(); }
+  catch(e){ $("authErr").textContent = e.message; }
+}
+$("bLogin").onclick = function(){ auth("login"); };
+$("bReg").onclick = function(){ auth("register"); };
+$("bOut").onclick = logout;
+$("bChat").onclick = init;
+$("bPlans").onclick = openPlans;
+$("bAdmin").onclick = openAdmin;
+
+// ---- الاشتراك ----
+function openPlans(){
+  show("plansV"); $("payMsg").textContent = ""; $("payMsg").className = "";
+  var T = me.tiers;
+  $("planInfo").style.whiteSpace = "pre-wrap";
+  $("planInfo").textContent = (me.sub && !me.admin ? "اشتراكك: " + T[me.tier].name + " حتى " + fmt(me.exp) + "\n\n" : "") +
+    "المجاني: " + T.free.chat + " رسالة بالدردشة، " + T.free.zips + " مرات ZIP فقط، " + T.free.images + " صور فقط، " + T.free.daily + " رسالة باليوم\n" +
+    ["pro", "plus"].map(function(k){ return T[k].name + ": " + T[k].chat + " رسالة بالدردشة، " + T[k].zips + " ZIP بالشهر، " + T[k].images + " صورة بالشهر، " + T[k].daily + " رسالة باليوم"; }).join("\n");
+  var box = $("planCards"); box.textContent = ""; box.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px";
+  Object.keys(me.plans).forEach(function(k){
+    var p = me.plans[k], b = document.createElement("button");
+    b.type = "button"; b.className = "card plan" + (k === plan ? " sel" : ""); b.style.cssText = "color:#fff;font:inherit";
+    b.textContent = p.name + "\n" + p.price + " د.ل"; b.style.whiteSpace = "pre-wrap";
+    b.onclick = function(){ plan = k; openPlans(); };
+    box.appendChild(b);
+  });
+  var p = me.plans[plan];
+  $("payTxt").textContent = "الخطة: " + p.name + ". حوّل رصيد مدار بقيمة " + p.price + " دينار إلى الرقم: " + me.payNumber + ". بعدها اكتب رقم العملية و/أو ارفع صورة الإيصال.";
+  $("bPay").disabled = me.pending;
+  if(me.pending) $("payMsg").textContent = "عندك طلب قيد المراجعة، بيتفعل اشتراكك بعد التأكد.";
+}
+function shrink(file){
+  return new Promise(function(ok){
+    var im = new Image();
+    im.onload = function(){
+      var s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = im.width * s; c.height = im.height * s; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", .75));
+    };
+    im.src = URL.createObjectURL(file);
+  });
+}
+$("bPay").onclick = async function(){
+  var f = $("img").files[0], image = f ? await shrink(f) : "";
+  $("bPay").disabled = true; $("payMsg").textContent = "جاري الإرسال والتحقق…";
+  try{
+    var d = await api("pay", {plan:plan, ref:$("ref").value, image:image});
+    $("payMsg").textContent = d.status === "approved" ? "تم تفعيل اشتراكك ✓" : "وصل طلبك، بنراجعوه ونفعلولك اشتراكك قريب.";
+    $("payMsg").className = "ok"; await init(); openPlans(); $("payMsg").textContent = d.status === "approved" ? "تم تفعيل اشتراكك ✓" : "وصل طلبك وقيد المراجعة.";
+  }catch(e){ $("payMsg").className = "no"; $("payMsg").textContent = e.message; $("bPay").disabled = false; }
+};
+
+// ---- لوحة المالك ----
+async function openAdmin(){
+  show("adminV"); var box = $("reqs"); box.textContent = "…";
+  try{
+    var list = await api("admin/requests"); box.textContent = "";
+    if(!list.length){ box.textContent = "ما فيش طلبات جديدة."; return; }
+    list.forEach(function(r){
+      var c = document.createElement("div"); c.className = "card";
+      var t = document.createElement("div");
+      var pl = me.plans[r.plan];
+      t.textContent = r.email + " — " + pl.name + " (" + pl.price + " د.ل)\nرقم العملية: " + (r.ref || "—");
+      t.style.whiteSpace = "pre-wrap"; c.appendChild(t);
+      var a = document.createElement("div");
+      if(r.ai){
+        a.textContent = "قراءة الذكاء الاصطناعي: مبلغ " + r.ai.amount + " | مستلم " + r.ai.receiver + " | عملية " + r.ai.reference;
+        var k = document.createElement("div"); k.className = r.checks.amount && r.checks.receiver && !r.checks.dup ? "ok" : "no";
+        k.textContent = (r.checks.amount ? "✓ المبلغ" : "✗ المبلغ") + "  " + (r.checks.receiver ? "✓ الرقم" : "✗ الرقم") + "  " + (r.checks.dup ? "✗ مكرر" : "✓ غير مكرر");
+        c.appendChild(a); c.appendChild(k);
+      } else if(r.hasImg){ a.textContent = "ما قدر الذكاء الاصطناعي يقرا الصورة، راجعها بنفسك."; c.appendChild(a); }
+      var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";
+      if(r.hasImg){
+        var v = document.createElement("button"); v.className = "btn"; v.textContent = "عرض الإيصال";
+        v.onclick = async function(){
+          var x = await fetch(API + "/api/admin/proof/" + r.id, {headers:{authorization:"Bearer " + tok}});
+          var im = document.createElement("img"); im.className = "img"; im.src = URL.createObjectURL(await x.blob()); c.appendChild(im); v.remove();
+        };
+        row.appendChild(v);
+      }
+      [["قبول", true, "g"], ["رفض", false, "r"]].forEach(function(z){
+        var b = document.createElement("button"); b.className = "btn " + z[2]; b.textContent = z[0];
+        b.onclick = async function(){ await api("admin/decide", {id:r.id, approve:z[1]}); openAdmin(); };
+        row.appendChild(b);
+      });
+      c.appendChild(row); box.appendChild(c);
+    });
+  }catch(e){ box.textContent = e.message; }
+}
+
+// ---- الدردشة ----
+var chips = ["ارسملي شعار لمطعم ليبي", "اكتبلي كود بايثون يحسب الأعداد الأولية", "شرحلي الذكاء الاصطناعي ببساطة", "ترجملي: كيف حالك؟ للإنجليزي"];
+var chipsEl = null;
+function crc32(u8){
+  var t = crc32.t || (crc32.t = (function(){ var t = [], c, n, k; for(n = 0; n < 256; n++){ c = n; for(k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+  var c = -1; for(var i = 0; i < u8.length; i++) c = t[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0;
+}
+function makeZip(files){
+  var enc = new TextEncoder(), parts = [], cd = [], off = 0, cs = 0;
+  files.forEach(function(f){
+    var nm = enc.encode(f.path), d = enc.encode(f.code), crc = crc32(d);
+    var h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(h.buffer, nm, d);
+    var c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cd.push(c.buffer, nm); cs += 46 + nm.length; off += 30 + nm.length + d.length;
+  });
+  var e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(cd, [e.buffer]), {type:"application/zip"});
+}
+function saveZip(blob, name){
+  var C = window.Capacitor;
+  if(C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Filesystem){
+    var fr = new FileReader();
+    fr.onload = async function(){
+      try{
+        var w = await C.Plugins.Filesystem.writeFile({path:name, data:fr.result.split(",")[1], directory:"CACHE"});
+        await C.Plugins.Share.share({title:name, url:w.uri});
+      }catch(e){ alert("تعذر حفظ الملف"); }
+    };
+    fr.readAsDataURL(blob); return;
+  }
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function svgToPng(code, cb){
+  var im = new Image();
+  im.onload = function(){
+    var w = im.naturalWidth || 1024, h = im.naturalHeight || 1024, s = 1024 / Math.max(w, h), c = document.createElement("canvas");
+    c.width = w * s; c.height = h * s; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height); c.toBlob(cb, "image/png");
+  };
+  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(code);
+}
+function render(el, text){
+  el.textContent = "";
+  var re = /```([^\n`]*)\n?([\s\S]*?)(```|$)/g, last = 0, m, files = [];
+  function addText(s){ if(!s.trim()) return; var d = document.createElement("div"); d.className = "t"; d.textContent = s.trim(); el.appendChild(d); }
+  while((m = re.exec(text)) !== null){
+    addText(text.slice(last, m.index));
+    var info = (m[1] || "").trim(), lang = info.toLowerCase(), code = m[2], closed = m[3] === "```";
+    if(lang.indexOf("file:") === 0){
+      var path = info.slice(5).trim().replace(/^[\/\\]+/, "").replace(/\.\.+[\/\\]/g, "");
+      var dt = document.createElement("details"), sm = document.createElement("summary"), pr = document.createElement("pre");
+      sm.textContent = "📄 " + path; pr.textContent = code; dt.appendChild(sm); dt.appendChild(pr); el.appendChild(dt);
+      if(closed && path) files.push({path:path, code:code});
+    } else if(lang === "svg" && closed){
+      var img = document.createElement("img"); img.className = "img"; img.alt = "صورة مولّدة";
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(code); el.appendChild(img);
+      var rw = document.createElement("div"); rw.style.cssText = "display:flex;gap:8px;margin-bottom:6px";
+      [["⬇ PNG", function(){ svgToPng(code, function(b){ saveZip(b, "ai-libya-image.png"); }); }],
+       ["⬇ SVG", function(){ saveZip(new Blob([code], {type:"image/svg+xml"}), "ai-libya-image.svg"); }]].forEach(function(z){
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn"; bt.textContent = z[0]; bt.onclick = z[1]; rw.appendChild(bt); });
+      el.appendChild(rw);
+    } else {
+      var p2 = document.createElement("pre"); p2.textContent = code;
+      if(closed){ var cp = document.createElement("button"); cp.type = "button"; cp.className = "cp"; cp.textContent = "نسخ";
+        cp.onclick = (function(c){ return function(){ try{ navigator.clipboard.writeText(c); }catch(e){} this.textContent = "تم ✓"; }; })(code); p2.appendChild(cp); }
+      el.appendChild(p2);
+    }
+    last = re.lastIndex; if(m[0].length === 0) break;
+  }
+  addText(text.slice(last));
+  if(files.length){
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn g dl"; b.textContent = "⬇ تحميل ZIP (" + files.length + " ملفات)";
+    b.onclick = function(){ saveZip(makeZip(files), "ai-libya-project.zip"); }; el.appendChild(b);
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+function addMsg(cls){ var d = document.createElement("div"); d.className = "msg " + cls; chat.appendChild(d); return d; }
+function buildChips(){
+  var o = $("chips"); if(o) o.remove();
+  chipsEl = document.createElement("div"); chipsEl.className = "chips"; chipsEl.id = "chips";
+  chips.forEach(function(c){ var b = document.createElement("button"); b.type = "button"; b.textContent = c; b.onclick = function(){ q.value = c; submit(); }; chipsEl.appendChild(b); });
+  chat.appendChild(chipsEl);
+}
+function newChat(){
+  hist = []; ended = false; q.disabled = false; sendBtn.disabled = false; chat.textContent = "";
+  var w = addMsg("bot"), t = document.createElement("div"); t.className = "t"; t.textContent = "دردشة جديدة. شنو تبي نبدأو بيه؟"; w.appendChild(t);
+  buildChips(); show("chatV");
+}
+function endChat(){
+  ended = true; q.disabled = true; sendBtn.disabled = true;
+  var m = addMsg("bot"), t = document.createElement("div"); t.className = "t"; t.textContent = "انتهت الدردشة"; m.appendChild(t);
+  var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";
+  var n = document.createElement("button"); n.type = "button"; n.className = "btn g"; n.textContent = "إنشاء دردشة جديدة"; n.onclick = newChat;
+  var s = document.createElement("button"); s.type = "button"; s.className = "btn r"; s.textContent = "الاشتراك"; s.onclick = openPlans;
+  row.appendChild(n); row.appendChild(s); m.appendChild(row); chat.scrollTop = chat.scrollHeight;
+}
+async function submit(){
+  var text = q.value.trim(); if(!text || busy || ended) return;
+  var zip = zipMode, img = imgMode; zipMode = imgMode = false; $("zipT").classList.remove("on"); $("imgT").classList.remove("on"); q.placeholder = "اكتب رسالتك…";
+  busy = true; sendBtn.disabled = true; q.value = ""; if(chipsEl) chipsEl.style.display = "none";
+  render(addMsg("me"), (zip ? "📦 " : img ? "🎨 " : "") + text); hist.push({role:"user", content:text});
+  var b = addMsg("bot"); render(b, "…");
+  try{
+    var d = await api("chat", {messages:hist, zip:zip, image:img});
+    render(b, d.text); hist.push({role:"assistant", content:d.text}); await init();
+    if(hist.filter(function(m){ return m.role === "user"; }).length >= me.chatCap) endChat();
+  }catch(e){
+    hist.pop(); b.textContent = ""; var s = document.createElement("span"); s.className = "err"; s.textContent = e.message; b.appendChild(s);
+    if(e.code === 402){ var g = document.createElement("button"); g.type = "button"; g.className = "btn g"; g.style.marginTop = "8px"; g.textContent = "اشترك الآن"; g.onclick = openPlans; b.appendChild(g); }
+    if(e.code === 409) endChat();
+  }
+  busy = false; sendBtn.disabled = ended; q.focus();
+}
+$("zipT").onclick = function(){ imgMode = false; $("imgT").classList.remove("on"); zipMode = !zipMode; this.classList.toggle("on", zipMode); q.placeholder = zipMode ? "صف المشروع اللي تبيه وبنجهزلك ملف ZIP…" : "اكتب رسالتك…"; };
+$("imgT").onclick = function(){ zipMode = false; $("zipT").classList.remove("on"); imgMode = !imgMode; this.classList.toggle("on", imgMode); q.placeholder = imgMode ? "صف الصورة اللي تبيها (شعار، بوستر، رسمة…)" : "اكتب رسالتك…"; };
+$("bNew").onclick = newChat;
+$("f").addEventListener("submit", function(e){ e.preventDefault(); submit(); });
+q.addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); submit(); } });
+q.addEventListener("input", function(){ q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 120) + "px"; });
+buildChips();
+init();
+</script>
+</body>
+</html>
